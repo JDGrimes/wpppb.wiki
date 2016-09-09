@@ -10,18 +10,29 @@ In addition to providing a realistic uninstall testing environment, the testcase
 
 ## Set Up
 
-Because we need to skip loading the plugin when running the uninstall tests, they need to run separately from all of the others. To accomplish this, you need to exclude the `uninstall` group from the tests in your PHPUnit XML config file:
+Because we need to skip loading the plugin when running the uninstall tests, they need to run separately from all of the others. To accomplish this, you need to create a separate PHPUnit XML config file for them, like this:
 
 ```xml
-	<!-- This needs to go inside of the <phpunit></phpunit> tags -->
-	<groups>
-		<exclude>
-			<group>uninstall</group>
-		</exclude>
-	</groups>
+<phpunit
+	bootstrap="tests/phpunit/includes/bootstrap.php"
+	backupGlobals="false"
+	colors="true"
+	>
+	<testsuites>
+		<testsuite>
+			<file>tests/phpunit/test-uninstall.php</file>
+		</testsuite>
+	</testsuites>
+</phpunit>
 ```
 
-That will exclude the uninstall test from running by default. To run it, you'll need to do `phpunit --group uninstall`.
+You can call the file `phpunit.uninstall.xml.dist`, and place it alongside your regular `phpunit.xml.dist` file. Then you can run the uninstall tests with the command `phpunit -c phpunit.uninstall.xml.dist`.
+
+Note: You may also need to exclude the uninstall test from running along with your regular tests, depending on how your primary test suite is structured. You can do this by adding changing where your uninstall test is placed, or by adding a line to the `<testsuite>` definition inside of your `phpunit.xml.dist` file:
+
+```xml
+			<exclude>tests/phpunit/test-uninstall.php</exclude>
+```
 
 ## Usage
 
@@ -36,8 +47,6 @@ Now, it's time to create the uninstall testcase for your plugin, by extending th
 
 /**
  * Plugin uninstall test case.
- *
- * @group uninstall
  */
 class My_Plugin_Uninstall_Test extends WPPPB_TestCase_Uninstall {
 
@@ -81,7 +90,7 @@ class My_Plugin_Uninstall_Test extends WPPPB_TestCase_Uninstall {
 
 ```
 
-Save your testcase and you are all set!
+Save your testcase in `tests/phpunit/test-uninstall.php` and you are all set!
 
 ## Simulating Plugin Use
 
