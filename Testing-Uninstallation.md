@@ -50,8 +50,6 @@ Now, it's time to create the uninstall testcase for your plugin, by extending th
  */
 class My_Plugin_Uninstall_Test extends WPPPB_TestCase_Uninstall {
 
-	protected $plugin_file = 'my-plugin/my-plugin.php';
-
 	/**
 	 * Test installation and uninstallation.
 	 */
