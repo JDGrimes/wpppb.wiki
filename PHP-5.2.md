@@ -5,7 +5,7 @@ This project aims to be compatible with PHP 5.2 as long as WordPress is. However
 Probably the easiest thing for you to do is have Composer generate a PHP 5.2-compatible autoloader for you. Then all you have to do is switch from including `autoload.php` to `autoload_52.php` in your PHPUnit boostrap file:
 
 ```php
-require_once( dirname( __FILE__ ) . '/../../vendor/autoload_52.php' );
+require_once( dirname( __FILE__ ) . '/../../../vendor/autoload_52.php' );
 ```
 
 This isn't natively supported by Composer though, so to do this you'll need to:
