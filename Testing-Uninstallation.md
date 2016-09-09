@@ -94,10 +94,8 @@ Save your testcase in `tests/phpunit/test-uninstall.php` and you are all set!
 
 The above example is a great first step in testing that your plugin is uninstalling itself completely. However, you can probably do better. This example only tests uninstallation from a fresh, clean install of your plugin. But what about after the user has actually used your plugin for awhile? It will probably have added some more options to the database somewhere along the way. To have more robust and complete uninstall tests, it is necessary to simulate plugin use.
 
-The testcase has provided for this. To use this feature, write up a script that will simulate your plugin being used. Call your various functions that add data to the database, for example. Save your code in a file.
+The testcase has provided for this. To use this feature, write up a script that will simulate your plugin being used. Call your various functions that add data to the database, for example. Save your code in the file `tests/phpunit/includes/usage-simulator.php`.
 
-Now all you need to do to have the testcase to run the simulation, is specify the path of the file you just created in the `$simulation_file` class property.
-
-The plugin usage simulation script will then automatically be run remotely before the plugin is uninstalled. You can also run it before this if needed, by calling `$this->simulate_usage()`. That would allow you to test that the simulation file actually worked.
+The plugin usage simulation script will then automatically be run remotely by the testcase before the plugin is uninstalled. You can also run it before this if needed, by calling `$this->simulate_usage()`. That would allow you to test that the simulation file actually worked.
 
 To aid in usage simulation, you can utilize WordPress's tests' factories just as you would in a testcase. The `WP_UnitTest_Factory` object is made available via the `$wp_test_factory` global.
