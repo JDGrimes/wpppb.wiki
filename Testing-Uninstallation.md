@@ -10,25 +10,9 @@ In addition to providing a realistic uninstall testing environment, the testcase
 
 ## Set Up
 
-Because we need to skip loading the plugin when running the uninstall tests, they need to run separately from all of the others. To accomplish this, you need to create a separate PHPUnit XML config file for them, like this:
+Because we need to skip loading the plugin when running the uninstall tests, they need to run separately from all of the others. To accomplish this, a separate PHPUnit XML config file is created for them when you run `vendor/bin/wpppb-init`. The file is called `phpunit.uninstall.xml.dist`, and is placed alongside your regular `phpunit.xml.dist` file. So you can run the uninstall tests with the command `phpunit -c phpunit.uninstall.xml.dist`.
 
-```xml
-<phpunit
-	bootstrap="tests/phpunit/includes/bootstrap.php"
-	backupGlobals="false"
-	colors="true"
-	>
-	<testsuites>
-		<testsuite>
-			<file>tests/phpunit/test-uninstall.php</file>
-		</testsuite>
-	</testsuites>
-</phpunit>
-```
-
-You can call the file `phpunit.uninstall.xml.dist`, and place it alongside your regular `phpunit.xml.dist` file. Then you can run the uninstall tests with the command `phpunit -c phpunit.uninstall.xml.dist`.
-
-Note: You may also need to exclude the uninstall test from running along with your regular tests, depending on how your primary test suite is structured. You can do this by adding changing where your uninstall test is placed, or by adding a line to the `<testsuite>` definition inside of your `phpunit.xml.dist` file:
+Note: You may also need to exclude the uninstall test from running along with your regular tests, depending on how your primary test suite is structured. (You don't need to worry about this if you are using the default structure created by `wpppb-init`.) You can do this by adding changing where your uninstall test is placed, or by adding a line to the `<testsuite>` definition inside of your `phpunit.xml.dist` file:
 
 ```xml
 			<exclude>tests/phpunit/test-uninstall.php</exclude>
@@ -36,63 +20,11 @@ Note: You may also need to exclude the uninstall test from running along with yo
 
 ## Usage
 
-Now, it's time to create the uninstall testcase for your plugin, by extending the `WPPPB_TestCase_Uninstall` class:
-
-```php
-<?php
-
-/**
- * Test uninstallation.
- */
-
-/**
- * Plugin uninstall test case.
- */
-class My_Plugin_Uninstall_Test extends WPPPB_TestCase_Uninstall {
-
-	/**
-	 * Test installation and uninstallation.
-	 */
-	public function test_uninstall() {
-
-		global $wpdb;
-		
-		/*
-		 * First test that the plugin installed itself properly.
-		 */
-
-		// Check that a database table was added.
-		$this->assertTableExists( $wpdb->prefix . 'myplugin_table' );
-
-		// Check that an option was added to the database.
-		$this->assertEquals( 'default', get_option( 'myplugin_option' ) );
-
-		/*
-		 * Now, test that it uninstalls itself properly.
-		 */
-
-		// You must call this to perform uninstallation.
-		$this->uninstall();
-
-		// Check that the table was deleted.
-		$this->assertTableNotExists( $wpdb->prefix . 'myplugin_table' );
-
-		// Check that all options with a prefix was deleted.
-		$this->assertNoOptionsWithPrefix( 'myplugin' );
-
-		// Same for usermeta and comment meta.
-		$this->assertNoUserMetaWithPrefix( 'myplugin' );
-		$this->assertNoCommentMetaWithPrefix( 'myplugin' );
-	}
-}
-
-```
-
-Save your testcase in `tests/phpunit/test-uninstall.php` and you are all set!
+Now, it's time to create the uninstall testcase for your plugin, by extending the `WPPPB_TestCase_Uninstall` class. Running `vendor/bin/wpppb-init` will have already done this for you, so you will find a basic testcase to get you started in `tests/phpunit/test-uninstall.php`.
 
 ## Simulating Plugin Use
 
-The above example is a great first step in testing that your plugin is uninstalling itself completely. However, you can probably do better. This example only tests uninstallation from a fresh, clean install of your plugin. But what about after the user has actually used your plugin for awhile? It will probably have added some more options to the database somewhere along the way. To have more robust and complete uninstall tests, it is necessary to simulate plugin use.
+The basic example created by `wpppb-init` is a great first step in testing that your plugin is uninstalling itself completely. However, you can probably do better. This example only tests uninstallation from a fresh, clean install of your plugin. But what about after the user has actually used your plugin for awhile? It will probably have added some more options to the database somewhere along the way. To have more robust and complete uninstall tests, it is necessary to simulate plugin use.
 
 The testcase has provided for this. To use this feature, write up a script that will simulate your plugin being used. Call your various functions that add data to the database, for example. Save your code in the file `tests/phpunit/includes/usage-simulator.php`.
 
